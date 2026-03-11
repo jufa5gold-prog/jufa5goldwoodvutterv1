@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聚發裝潢五金木心板裁切計算機</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .kerf-setting {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .kerf-setting label {
+            color: #5d4037;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .kerf-setting input {
+            width: 70px;
+            padding: 8px;
+            border: 2px solid #d7ccc8;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .kerf-setting .unit {
+            color: #8d6e63;
+            font-size: 14px;
+        }
+        body {
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #2c1810 0%, #3d2317 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #f4d03f;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .panel h2 {
+            color: #5d4037;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #d7ccc8;
+            padding-bottom: 10px;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .input-group input {
+            padding: 12px;
+            border: 2px solid #d7ccc8;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 100px;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #8d6e63;
+        }
+        .input-group span {
+            color: #5d4037;
+            font-weight: bold;
+        }
+        .btn {
+            padding: 12px 24px;
+            background: #8d6e63;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #6d4c41;
+        }
+        .btn-add {
+            background: #4caf50;
+        }
+        .btn-add:hover {
+            background: #388e3c;
+        }
+        .btn-clear {
+            background: #f44336;
+        }
+        .btn-calc {
+            background: #ff9800;
+            width: 100%;
+            font-size: 18px;
+        }
+        .size-list {
+            margin: 15px 0;
+        }
+        .size-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f5f5f5;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+        .size-item .dims {
+            font-weight: bold;
+            color: #5d4037;
+        }
+        .size-item .qty {
+            color: #8d6e63;
+        }
+        .size-item .delete {
+            color: #f44336;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        .result-panel {
+            display: none;
+        }
+        .result-panel.active {
+            display: block;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .stat-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .board-container {
+            overflow-x: auto;
+        }
+        .board {
+            position: relative;
+            background: #deb887;
+            border: 3px solid #8b4513;
+            margin: 20px auto;
+            min-width: 300px;
+        }
+        .board-label {
+            position: absolute;
+            top: -30px;
+            left: 0;
+            color: #5d4037;
+            font-weight: bold;
+        }
+        .cut-piece {
+            position: absolute;
+            background: rgba(139, 69, 19, 0.3);
+            border: 2px solid #8b4513;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #3e2723;
+            font-weight: bold;
+            text-align: center;
+            overflow: hidden;
+        }
+        .cut-piece .info {
+            padding: 2px;
+            word-break: break-all;
+        }
+        .cut-piece.used {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #2e7d32;
+        }
+        .remaining {
+            position: absolute;
+            background: rgba(244, 67, 54, 0.2);
+            border: 2px dashed #c62828;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #c62828;
+            font-weight: bold;
+            text-align: center;
+            overflow: hidden;
+        }
+        .remaining .info {
+            padding: 2px;
+            font-size: 9px;
+        }
+        
+        /* 新設計：白框 + 編號 + 切割線 */
+        .board-wrapper {
+            background: white;
+            border: 3px solid #5d4037;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .board-title {
+            color: #5d4037;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        .board-view {
+            position: relative;
+            background: #deb887;
+            border: 3px solid #8b4513;
+            margin: 0 auto;
+        }
+        .cut-line {
+            position: absolute;
+            background: transparent;
+        }
+        .cut-line.horizontal {
+            height: 2px;
+            background: #c62828;
+            left: 0;
+        }
+        .cut-line.vertical {
+            width: 2px;
+            background: #c62828;
+            top: 0;
+        }
+        .edge-loss-line {
+            position: absolute;
+            background: transparent;
+            border: 3px dashed #2196F3;
+        }
+        .edge-loss-label {
+            position: absolute;
+            color: #2196F3;
+            font-weight: bold;
+            font-size: 12px;
+            text-shadow: 1px 1px 2px white;
+        }
+        .piece-area {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #fff;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        .piece-area .dims {
+            padding: 3px;
+        }
+        .board-info {
+            text-align: center;
+            color: #5d4037;
+            margin-top: 10px;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+        .legend-box.used {
+            background: rgba(76, 175, 80, 0.5);
+            border: 2px solid #2e7d32;
+        }
+        .legend-box.remain {
+            background: rgba(244, 67, 54, 0.3);
+            border: 2px dashed #c62828;
+        }
+        .note {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .note h3 {
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+        .note ul {
+            margin-left: 20px;
+            color: #5d4037;
+        }
+        .unit-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .unit-toggle label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .scale-info {
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        
+        /* 手機版響應式設計 */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .panel {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .panel h2 {
+                font-size: 16px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .input-group input {
+                width: 100%;
+            }
+            
+            .input-group span {
+                display: none;
+            }
+            
+            .btn {
+                width: 100%;
+                padding: 10px;
+            }
+            
+            .kerf-setting {
+                position: relative;
+                top: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                margin-bottom: 15px;
+            }
+            
+            #boardSelect {
+                width: 100%;
+            }
+            
+            .scale-info {
+                font-size: 13px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .stat-card .value {
+                font-size: 22px;
+            }
+            
+            .stat-card .label {
+                font-size: 12px;
+            }
+            
+            .legend {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .legend-item {
+                font-size: 13px;
+            }
+            
+            .board-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .board {
+                min-width: 280px;
+            }
+            
+            .cut-piece, .remaining {
+                font-size: 10px;
+            }
+            
+            .note {
+                font-size: 13px;
+            }
+            
+            .note ul {
+                margin-left: 15px;
+                padding-left: 15px;
+            }
+            
+            .size-item {
+                flex-direction: column;
+                gap: 8px;
+                align-items: flex-start;
+            }
+            
+            .size-item .delete {
+                align-self: flex-end;
+            }
+            
+            .panel > .input-group {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .panel > .input-group > div {
+                flex: 1;
+                min-width: 140px;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 18px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .board {
+                min-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🪵 聚發裝潢五金木心板裁切計算機</h1>
+        <div style="text-align:center;margin-bottom:15px;color:#5d4037;">
+            <div>📞 電話：05-5895676 &nbsp; 手機：0963973112</div>
+            <div>📍 地址：雲林縣林內鄉大同路143號</div>
+            <div style="margin-top:15px;">
+                <a href="https://line.me/R/ti/p/@jufa" target="_blank">
+                    <img src="jufaqrcode.jpg" alt="LINE 好友" style="max-width:120px;border-radius:10px;border:2px solid #06C755;">
+                </a>
+                <div style="margin-top:5px;color:#06C755;font-weight:bold;font-size:14px;">👆 按住加入 LINE 好友</div>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>📐 木板尺寸設定</h2>
+            <div class="input-group" style="margin-bottom:15px;">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <label style="display:flex;align-items:center;gap:5px;white-space:nowrap;">📐 單位：</label>
+                    <select id="unitSelect" onchange="changeUnit()" style="padding:8px;border:2px solid #d7ccc8;border-radius:5px;font-size:14px;">
+                        <option value="尺">台尺</option>
+                        <option value="cm">公分</option>
+                        <option value="mm">mm</option>
+                    </select>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:20px;">
+                    <label style="display:flex;align-items:center;gap:5px;white-space:nowrap;">⚙️ 鋸片厚度：</label>
+                    <input type="number" id="kerf" value="2" min="0" max="10" step="0.5" style="width:70px;padding:8px;border:2px solid #d7ccc8;border-radius:5px;font-size:14px;">
+                    <span style="color:#8d6e63;font-size:14px;">mm</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:20px;">
+                    <label style="display:flex;align-items:center;gap:5px;white-space:nowrap;">🔶 板材周圍破損：</label>
+                    <input type="number" id="edgeLoss" value="0" min="0" max="50" step="1" style="width:70px;padding:8px;border:2px solid #d7ccc8;border-radius:5px;font-size:14px;">
+                    <span style="color:#8d6e63;font-size:14px;">mm</span>
+                </div>
+                <div style="color:#666;font-size:14px;margin-left:20px;">
+                    📏 1 台尺 = 30.3 cm
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label style="display:flex;align-items:center;gap:5px;">選擇木板：</label>
+                <select id="boardSelect" onchange="selectBoard()" style="padding:10px;border:2px solid #d7ccc8;border-radius:8px;font-size:16px;min-width:200px;">
+                    <option value="">-- 選擇標準木板 --</option>
+                    <option value="3x8">３尺 × ８尺</option>
+                    <option value="4x8">４尺 × ８尺</option>
+                    <option value="3x6">３尺 × ６尺</option>
+                    <option value="4x6">４尺 × ６尺</option>
+                    <option value="2x6">２尺 × ６尺</option>
+                    <option value="custom">自訂尺寸</option>
+                </select>
+            </div>
+            
+            <p id="boardSizeLabel" style="color:#666;margin-bottom:10px;">木板尺寸：寬 × 長（台尺）</p>
+            <div class="input-group">
+                <input type="number" id="boardWidth" value="3" placeholder="寬度">
+                <span id="boardWidthUnit" style="align-self:center;">尺 × </span>
+                <input type="number" id="boardLength" value="8" placeholder="長度">
+                <span id="boardLengthUnit" style="align-self:center;">尺</span>
+                <button class="btn" onclick="updateBoardSize()">更新木板</button>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>📝 輸入需要裁切的尺寸 <span id="cutUnitLabel" style="font-size:14px;color:#666;">（台尺）</span></h2>
+            <div class="input-group">
+                <input type="number" id="cutWidth" placeholder="寬度">
+                <span id="cutWidthUnit" style="align-self:center;">尺 × </span>
+                <input type="number" id="cutLength" placeholder="長度">
+                <span id="cutLengthUnit" style="align-self:center;">尺</span>
+                <input type="number" id="cutQty" value="1" min="1" placeholder="數量" style="width:70px;">
+                <button class="btn btn-add" onclick="addCut()">+ 加入</button>
+            </div>
+            
+            <div class="size-list" id="sizeList"></div>
+            
+            <button class="btn btn-calc" onclick="calculate()">🧮 計算裁切方案</button>
+            <button class="btn btn-clear" onclick="clearAll()" style="margin-top:10px;width:100%">🗑️ 清除全部</button>
+        </div>
+        
+        <div class="panel result-panel" id="resultPanel">
+            <h2>📊 計算結果</h2>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="value" id="boardCount">0</div>
+                    <div class="label">需要木板數量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="usedPercent">0%</div>
+                    <div class="label">材料利用率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="remainArea">0</div>
+                    <div class="label">剩餘面積 (cm²)</div>
+                </div>
+            </div>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box used"></div>
+                    <span>已使用區域</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box remain"></div>
+                    <span>剩餘區域</span>
+                </div>
+            </div>
+            
+            <div class="board-container" id="boardContainer"></div>
+            
+            <div class="note">
+                <h3>💡 裁切建議</h3>
+                <ul id="cutNotes"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 木板尺寸（公分）
+        let boardWidth = 91;
+        let boardLength = 242;
+        
+        // 裁切清單
+        let cutList = [];
+        
+        // 當前單位
+        let currentUnit = '尺';
+        
+        // 板材邊緣損耗（mm，固定不變）
+        // let edgeLossMM = 0; // 改為直接從DOM讀取
+        
+        // 單位轉換
+        const unitFactors = {
+            'cm': 1,
+            'mm': 0.1,
+            '尺': 30.3
+        };
+        
+        // 取得板材可用尺寸（扣除邊緣損耗）
+        function getUsableBoardSize() {
+            const edgeLoss = parseFloat(document.getElementById('edgeLoss').value) || 0;
+            const edgeLossCM = edgeLoss / 10;
+            // 兩側都要扣除
+            const usableWidth = boardWidth - (edgeLossCM * 2);
+            const usableLength = boardLength - (edgeLossCM * 2);
+            return { 
+                width: Math.max(usableWidth, 1), 
+                length: Math.max(usableLength, 1),
+                edgeLossCM: edgeLossCM
+            };
+        }
+        
+        function changeUnit() {
+            currentUnit = document.getElementById('unitSelect').value;
+            
+            // boardWidth 和 boardLength 存的是公分
+            // 切換單位時，直接用公分除以該單位的轉換因子
+            const factor = unitFactors[currentUnit];
+            
+            document.getElementById('boardWidth').value = (boardWidth / factor).toFixed(1);
+            document.getElementById('boardLength').value = (boardLength / factor).toFixed(1);
+            
+            // 單位文字
+            const unitText = currentUnit === 'cm' ? 'cm' : (currentUnit === 'mm' ? 'mm' : '尺');
+            
+            // 更新木板尺寸標籤
+            document.getElementById('boardSizeLabel').textContent = `木板尺寸：寬 × 長（${unitText}）`;
+            
+            // 更新木板輸入框單位標籤
+            document.getElementById('boardWidthUnit').textContent = ` ${unitText} × `;
+            document.getElementById('boardLengthUnit').textContent = ` ${unitText}`;
+            
+            // 更新切割尺寸標題標籤
+            document.getElementById('cutUnitLabel').textContent = `（${unitText}）`;
+            
+            // 更新切割輸入框單位標籤
+            document.getElementById('cutWidthUnit').textContent = ` ${unitText} × `;
+            document.getElementById('cutLengthUnit').textContent = ` ${unitText}`;
+        }
+        
+        function selectBoard() {
+            const select = document.getElementById('boardSelect');
+            const value = select.value;
+            
+            if (value === 'custom') {
+                return;
+            }
+            
+            // 標準木板尺寸（台尺）對應的公分值
+            const boardSizesCM = {
+                '3x8': { w: 91, l: 242 },
+                '4x8': { w: 121.2, l: 242 },
+                '3x6': { w: 91, l: 182 },
+                '4x6': { w: 121.2, l: 182 },
+                '2x6': { w: 60.6, l: 182 }
+            };
+            
+            if (boardSizesCM[value]) {
+                // 直接設置公分值
+                boardWidth = boardSizesCM[value].w;
+                boardLength = boardSizesCM[value].l;
+                
+                // 更新輸入框顯示（根據當前單位）
+                const factor = unitFactors[currentUnit];
+                document.getElementById('boardWidth').value = (boardWidth / factor).toFixed(1);
+                document.getElementById('boardLength').value = (boardLength / factor).toFixed(1);
+            }
+        }
+        
+        function updateBoardSize() {
+            const w = parseFloat(document.getElementById('boardWidth').value);
+            const l = parseFloat(document.getElementById('boardLength').value);
+            
+            if (!w || !l) {
+                alert('請輸入寬度和長度');
+                return;
+            }
+            
+            const factor = unitFactors[currentUnit];
+            boardWidth = w * factor;
+            boardLength = l * factor;
+            
+            // 同步更新 radio 按鈕
+            const radioButtons = document.querySelectorAll('input[name="unit"]');
+            radioButtons.forEach(rb => {
+                if (rb.value === currentUnit) {
+                    rb.checked = true;
+                }
+            });
+            
+            // 如果有輸入切割尺寸，也需要轉換
+            if (cutList.length > 0) {
+                const newCutList = cutList.map(item => ({
+                    width: item.width,
+                    length: item.length,
+                    qty: item.qty,
+                    originalW: (item.width / factor).toFixed(1),
+                    originalL: (item.length / factor).toFixed(1),
+                    unit: currentUnit
+                }));
+                cutList = newCutList;
+                renderSizeList();
+            }
+            
+            alert(`木板尺寸已更新為：${boardWidth.toFixed(1)} x ${boardLength.toFixed(1)} cm (${w} x ${l} ${currentUnit})`);
+        }
+        
+        function addCut() {
+            const unit = currentUnit;
+            const factor = unitFactors[unit];
+            const w = parseFloat(document.getElementById('cutWidth').value);
+            const l = parseFloat(document.getElementById('cutLength').value);
+            const qty = parseInt(document.getElementById('cutQty').value);
+            
+            if (!w || !l || !qty) {
+                alert('請輸入寬度、長度和數量');
+                return;
+            }
+            
+            cutList.push({
+                width: w * factor,
+                length: l * factor,
+                qty: qty,
+                originalW: w,
+                originalL: l,
+                unit: unit
+            });
+            
+            document.getElementById('cutWidth').value = '';
+            document.getElementById('cutLength').value = '';
+            document.getElementById('cutQty').value = '1';
+            
+            renderSizeList();
+        }
+        
+        function removeCut(index) {
+            cutList.splice(index, 1);
+            renderSizeList();
+        }
+        
+        function renderSizeList() {
+            const list = document.getElementById('sizeList');
+            if (cutList.length === 0) {
+                list.innerHTML = '<p style="color:#999;text-align:center;">尚未加入任何尺寸</p>';
+                return;
+            }
+            
+            list.innerHTML = cutList.map((item, index) => `
+                <div class="size-item">
+                    <div>
+                        <span class="dims">${item.originalW} × ${item.originalL} ${item.unit}</span>
+                        <span class="qty"> × ${item.qty}片</span>
+                    </div>
+                    <span class="delete" onclick="removeCut(${index})">✕</span>
+                </div>
+            `).join('');
+        }
+        
+        function clearAll() {
+            cutList = [];
+            renderSizeList();
+            document.getElementById('resultPanel').classList.remove('active');
+        }
+        
+        // 貪心演算法排列
+        function calculate() {
+            if (cutList.length === 0) {
+                alert('請先加入要裁切的尺寸');
+                return;
+            }
+            
+            // 取得鋸片損耗 (mm轉換為cm)
+            const kerf = parseFloat(document.getElementById('kerf').value) / 10;
+            
+            // 取得扣除邊緣損耗後的可用尺寸
+            const usableBoard = getUsableBoardSize();
+            const usableWidth = usableBoard.width;
+            const usableLength = usableBoard.length;
+            
+            let pieces = [];
+            cutList.forEach(item => {
+                for (let i = 0; i < item.qty; i++) {
+                    pieces.push({
+                        width: item.width + kerf,  // 加入鋸片損耗
+                        length: item.length + kerf, // 加入鋸片損耗
+                        rawWidth: item.width,
+                        rawLength: item.length,
+                        w: item.originalW,
+                        l: item.originalL,
+                        unit: item.unit,
+                        used: false
+                    });
+                }
+            });
+            
+            // 按面積從大到小排序
+            pieces.sort((a, b) => (b.width * b.length) - (a.width * a.length));
+            
+            let boards = [];
+            let currentBoard = {
+                width: usableWidth,
+                length: usableLength,
+                pieces: [],
+                used: []
+            };
+            
+            // 貪心排列
+            pieces.forEach(piece => {
+                let placed = false;
+                
+                // 嘗試旋轉
+                const tryPlace = (w, l) => {
+                    for (let y = 0; y <= usableLength - l && !placed; y++) {
+                        for (let x = 0; x <= usableWidth - w && !placed; x++) {
+                            let canPlace = true;
+                            
+                            // 檢查是否與已放置的衝突
+                            for (let p of currentBoard.pieces) {
+                                if (!(x + w <= p.x || x >= p.x + p.width ||
+                                      y + l <= p.y || y >= p.y + p.length)) {
+                                    canPlace = false;
+                                    break;
+                                }
+                            }
+                            
+                            if (canPlace) {
+                                currentBoard.pieces.push({
+                                    x: x,
+                                    y: y,
+                                    width: w,
+                                    length: l,
+                                    w: piece.w,
+                                    l: piece.l,
+                                    unit: piece.unit
+                                });
+                                placed = true;
+                            }
+                        }
+                    }
+                };
+                
+                // 嘗試原始方向
+                tryPlace(piece.width, piece.length);
+                
+                // 如果放不下，嘗試旋轉
+                if (!placed) {
+                    tryPlace(piece.length, piece.width);
+                }
+                
+                // 如果還是放不下，開新木板
+                if (!placed) {
+                    boards.push(currentBoard);
+                    currentBoard = {
+                        width: boardWidth,
+                        length: boardLength,
+                        pieces: [],
+                        used: []
+                    };
+                    tryPlace(piece.width, piece.length);
+                    if (!placed) {
+                        tryPlace(piece.length, piece.width);
+                    }
+                }
+            });
+            
+            boards.push(currentBoard);
+            
+            displayResult(boards);
+        }
+        
+        // 計算剩餘區域（使用網格法準確計算）
+        function calculateRemainingAreas(boardWidth, boardLength, pieces) {
+            // 將木板劃分為小網格（每格 1cm）
+            const gridWidth = Math.ceil(boardWidth);
+            const gridHeight = Math.ceil(boardLength);
+            const grid = Array(gridHeight).fill(null).map(() => Array(gridWidth).fill(0));
+            
+            // 標記已使用的區域
+            pieces.forEach(p => {
+                for (let y = Math.floor(p.y); y < Math.ceil(p.y + p.length) && y < gridHeight; y++) {
+                    for (let x = Math.floor(p.x); x < Math.ceil(p.x + p.width) && x < gridWidth; x++) {
+                        if (y >= 0 && x >= 0) {
+                            grid[y][x] = 1;
+                        }
+                    }
+                }
+            });
+            
+            // 找出所有連通的剩餘區域
+            const visited = Array(gridHeight).fill(null).map(() => Array(gridWidth).fill(false));
+            const regions = [];
+            
+            for (let y = 0; y < gridHeight; y++) {
+                for (let x = 0; x < gridWidth; x++) {
+                    if (grid[y][x] === 0 && !visited[y][x]) {
+                        // BFS 找連通區域
+                        const region = [];
+                        const queue = [[y, x]];
+                        visited[y][x] = true;
+                        
+                        while (queue.length > 0) {
+                            const [cy, cx] = queue.shift();
+                            region.push([cy, cx]);
+                            
+                            // 檢查四個方向
+                            const dirs = [[-1,0], [1,0], [0,-1], [0,1]];
+                            for (const [dy, dx] of dirs) {
+                                const ny = cy + dy;
+                                const nx = cx + dx;
+                                if (ny >= 0 && ny < gridHeight && nx >= 0 && nx < gridWidth &&
+                                    grid[ny][nx] === 0 && !visited[ny][nx]) {
+                                    visited[ny][nx] = true;
+                                    queue.push([ny, nx]);
+                                }
+                            }
+                        }
+                        
+                        // 計算區域邊界
+                        if (region.length > 0) {
+                            const ys = region.map(r => r[0]);
+                            const xs = region.map(r => r[1]);
+                            regions.push({
+                                x: Math.min(...xs),
+                                y: Math.min(...ys),
+                                width: Math.max(...xs) - Math.min(...xs) + 1,
+                                length: Math.max(...ys) - Math.min(...ys) + 1,
+                                area: region.length
+                            });
+                        }
+                    }
+                }
+            }
+            
+            // 按面積從大到小排序
+            regions.sort((a, b) => b.area - a.area);
+            
+            return regions;
+        }
+        
+        // 不同的顏色用於區分切割塊
+        const pieceColors = [
+            'rgba(76, 175, 80, 0.6)',   // 綠色
+            'rgba(33, 150, 243, 0.6)',  // 藍色
+            'rgba(255, 152, 0, 0.6)',  // 橙色
+            'rgba(156, 39, 176, 0.6)',  // 紫色
+            'rgba(0, 150, 136, 0.6)',   // 青色
+            'rgba(233, 30, 99, 0.6)',   // 粉紅色
+            'rgba(103, 58, 183, 0.6)',  // 深紫色
+            'rgba(255, 87, 34, 0.6)',   // 深橙色
+            'rgba(63, 81, 181, 0.6)',   // 靛藍色
+            'rgba(205, 220, 57, 0.6)',  // 黃綠色
+        ];
+        
+        function displayResult(boards) {
+            const panel = document.getElementById('resultPanel');
+            panel.classList.add('active');
+            
+            // 計算統計
+            const kerf = parseFloat(document.getElementById('kerf').value);
+            const edgeLossMM = parseFloat(document.getElementById('edgeLoss').value) || 0;
+            const edgeLossCM = edgeLossMM / 10;
+            const usableWidth = boardWidth - edgeLossCM * 2;
+            const usableLength = boardLength - edgeLossCM * 2;
+            
+            const totalArea = usableWidth * usableLength * boards.length;
+            let usedArea = 0;
+            
+            boards.forEach(board => {
+                board.pieces.forEach(p => {
+                    usedArea += p.width * p.length;
+                });
+            });
+            
+            const remainArea = totalArea - usedArea;
+            const usedPercent = ((usedArea / totalArea) * 100).toFixed(1);
+            
+            document.getElementById('boardCount').textContent = boards.length;
+            document.getElementById('usedPercent').textContent = usedPercent + '%';
+            document.getElementById('remainArea').textContent = remainArea.toFixed(0);
+            
+            // 繪製木板
+            const container = document.getElementById('boardContainer');
+            container.innerHTML = '';
+            
+            // 縮放比例 - 使用原始板材尺寸
+            const maxDisplayWidth = 700;
+            const maxDisplayHeight = 500;
+            const scaleX = maxDisplayWidth / boardWidth;
+            const scaleY = maxDisplayHeight / boardLength;
+            const scale = Math.min(scaleX, scaleY, 1);
+            
+            // 橫式顯示：長邊為寬，短邊為高
+            const displayWidth = boardLength * scale;
+            const displayHeight = boardWidth * scale;
+            
+            boards.forEach((board, boardIndex) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'board-wrapper';
+                
+                // 木板編號標題
+                const title = document.createElement('div');
+                title.className = 'board-title';
+                if (edgeLossMM > 0) {
+                    const usableW = (boardWidth - edgeLossCM * 2).toFixed(1);
+                    const usableL = (boardLength - edgeLossCM * 2).toFixed(1);
+                    title.textContent = `📦 木板 ${boardIndex + 1} 號（${boardWidth.toFixed(1)}×${boardLength.toFixed(1)}cm｜可用：${usableW}×${usableL}cm）`;
+                } else {
+                    title.textContent = `📦 木板 ${boardIndex + 1} 號（${boardWidth.toFixed(1)}×${boardLength.toFixed(1)}cm）`;
+                }
+                wrapper.appendChild(title);
+                
+                const boardDiv = document.createElement('div');
+                boardDiv.className = 'board-view';
+                boardDiv.style.width = displayWidth + 'px';
+                boardDiv.style.height = displayHeight + 'px';
+                
+                // 收集所有切割線位置
+                const cutLines = {
+                    horizontal: new Set(),
+                    vertical: new Set()
+                };
+                
+                // 繪製裁切區塊（不同顏色）- 位置根據可用區域計算
+                board.pieces.forEach((p, pieceIndex) => {
+                    const color = pieceColors[pieceIndex % pieceColors.length];
+                    
+                    // 計算在完整板材上的實際位置（包含邊緣損耗偏移）
+                    // 橫式顯示：交換座標（x變y，y變x）
+                    const actualX = edgeLossCM + p.y;
+                    const actualY = edgeLossCM + p.x;
+                    
+                    const pieceDiv = document.createElement('div');
+                    pieceDiv.className = 'piece-area';
+                    pieceDiv.style.left = (actualX * scale) + 'px';
+                    pieceDiv.style.top = (actualY * scale) + 'px';
+                    pieceDiv.style.width = Math.max(1, p.length * scale) + 'px';
+                    pieceDiv.style.height = Math.max(1, p.width * scale) + 'px';
+                    pieceDiv.style.backgroundColor = color;
+                    pieceDiv.style.border = '2px solid #333';
+                    
+                    // 顯示尺寸
+                    if (p.length * scale > 25 && p.width * scale > 15) {
+                        pieceDiv.innerHTML = `<div class="dims">${p.w}×${p.l}<br>${p.unit}</div>`;
+                    }
+                    boardDiv.appendChild(pieceDiv);
+                    
+                    // 記錄切割線位置（交換x/y）
+                    cutLines.horizontal.add(actualY);
+                    cutLines.horizontal.add(actualY + p.width);
+                    cutLines.vertical.add(actualX);
+                    cutLines.vertical.add(actualX + p.length);
+                });
+                
+                // 繪製藍色破損邊界（如果有邊緣損耗）
+                if (edgeLossMM > 0) {
+                    const lossPixels = edgeLossCM * scale;
+                    
+                    // 藍色虛線邊框表示破損區域（上下左右四邊）
+                    const edgeBox = document.createElement('div');
+                    edgeBox.className = 'edge-loss-line';
+                    edgeBox.style.left = '0px';
+                    edgeBox.style.top = '0px';
+                    edgeBox.style.width = (boardLength * scale) + 'px';
+                    edgeBox.style.height = (boardWidth * scale) + 'px';
+                    edgeBox.style.boxShadow = 'inset 0 0 0 ' + lossPixels + 'px rgba(33, 150, 243, 0.4)';
+                    boardDiv.appendChild(edgeBox);
+                    
+                    // 四邊標註
+                    const positions = [
+                        { top: lossPixels/2 - 6, left: (boardLength * scale)/2 - 20, text: '🔶 破損' },
+                        { top: (boardWidth * scale) - lossPixels/2 - 6, left: (boardLength * scale)/2 - 20, text: '🔶 破損' }
+                    ];
+                    positions.forEach(pos => {
+                        const label = document.createElement('div');
+                        label.className = 'edge-loss-label';
+                        label.style.top = pos.top + 'px';
+                        label.style.left = pos.left + 'px';
+                        label.textContent = pos.text;
+                        boardDiv.appendChild(label);
+                    });
+                }
+                
+                // 繪製紅色切割線
+                cutLines.horizontal.forEach(y => {
+                    if (y > 0 && y < boardWidth) {
+                        const line = document.createElement('div');
+                        line.className = 'cut-line horizontal';
+                        line.style.top = (y * scale - 1) + 'px';
+                        line.style.width = (boardLength * scale) + 'px';
+                        line.style.boxShadow = '0 0 3px rgba(198, 40, 40, 0.8)';
+                        boardDiv.appendChild(line);
+                    }
+                });
+                
+                cutLines.vertical.forEach(x => {
+                    if (x > 0 && x < boardLength) {
+                        const line = document.createElement('div');
+                        line.className = 'cut-line vertical';
+                        line.style.left = (x * scale - 1) + 'px';
+                        line.style.height = (boardWidth * scale) + 'px';
+                        line.style.boxShadow = '0 0 3px rgba(198, 40, 40, 0.8)';
+                        boardDiv.appendChild(line);
+                    }
+                });
+                
+                wrapper.appendChild(boardDiv);
+                container.appendChild(wrapper);
+            });
+            
+            // 裁切建議
+            const notes = document.getElementById('cutNotes');
+            const usableW = (boardWidth - edgeLossCM * 2).toFixed(1);
+            const usableL = (boardLength - edgeLossCM * 2).toFixed(1);
+            
+            let infoList = `<li>📐 原始板材：${boardWidth.toFixed(1)} × ${boardLength.toFixed(1)} cm</li>`;
+            if (edgeLossMM > 0) {
+                infoList += `<li>🔶 板材周圍破損：每邊扣除 ${edgeLossMM}mm（可用區域：${usableW} × ${usableL} cm）</li>`;
+            }
+            infoList += `<li>⚙️ 鋸片損耗：${kerf * 10}mm（每件尺寸 +${kerf * 10}mm）</li>`;
+            infoList += `<li style="margin-top:10px;color:#666;">📏 1 台尺 = 30.3 cm = 303mm</li>`;
+            
+            const boardNotes = boards.map((b, i) => {
+                const pieces = b.pieces.map(p => `${p.w}×${p.l}${p.unit}`).join('、');
+                return `<li>木板 ${i+1} 號：裁切 ${b.pieces.length} 件 [${pieces}]</li>`;
+            }).join('');
+            notes.innerHTML = infoList + boardNotes;
+            
+            // 滾動到結果
+            panel.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 初始化
+        renderSizeList();
+        changeUnit(); // 初始化單位標籤
+    </script>
+</body>
+</html>
